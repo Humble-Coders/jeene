@@ -1,4 +1,32 @@
-# Project exclude paths
-/.gradle/
-/app/
-/gradle/
+# Built application files / build output
+*.apk
+*.aar
+*.ap_
+*.aab
+*.dex
+.gradle/
+build/
+/app/build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Local configuration (SDK path, secrets)
+local.properties
+
+# IDE
+*.iml
+.idea/workspace.xml
+.idea/caches
+.idea/libraries
+.idea/modules.xml
+.idea/navEditor.xml
+
+# OS
+.DS_Store
+
+# Kotlin
+.kotlin/
+
+# Claude
+.claude/
