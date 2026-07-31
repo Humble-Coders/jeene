@@ -1,4 +1,5 @@
 import katex from 'katex';
+import { escapeHtml, latexToPlainText } from './latexPlain';
 import 'katex/dist/katex.min.css';
 import { useMemo } from 'react';
 
@@ -68,7 +69,10 @@ function renderMath(value: string, display: boolean): string {
       output: 'html',
     });
   } catch {
-    return `<span class="math-error">${value}</span>`;
+    // Never put the source on screen: "\\frac{2{\\pi}r}{v}" is not a formula a student
+    // can read, it is the page looking broken. A plain-text reading at least says what
+    // the maths was. Mirrors the apps' shared `latexToPlainText`.
+    return `<span class="math-error">${escapeHtml(latexToPlainText(value))}</span>`;
   }
 }
 
