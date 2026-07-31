@@ -1354,3 +1354,30 @@ button {
   color: #922b21;
   font-size: 14px;
 }
+
+/* A matching question's table. Scrolls inside its own box so a wide one never makes
+   the whole page scroll sideways. */
+.question-table__scroll {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.question-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 320px;
+  font-size: 14px;
+}
+
+.question-table th,
+.question-table td {
+  border: 1px solid #d6d6d6;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.question-table th {
+  background: #f2f2f2;
+  font-weight: 700;
+}

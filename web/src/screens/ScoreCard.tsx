@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { MathText } from '../lib/MathText';
+import { QuestionContent } from '../lib/QuestionContent';
 import type { GradedRow, Result } from '../state/grading';
 
 type SortKey = 'number' | 'selected' | 'status' | 'correct';
@@ -209,11 +209,11 @@ export function ScoreCard({
                 {showDetail ? (
                   <>
                     <div className="review-table__stem">
-                      <MathText text={row.question.question_text} />
+                      <QuestionContent text={row.question.question_text} />
                     </div>
                     {row.explanation ? (
                       <div className="review-table__solution">
-                        <MathText text={row.explanation} />
+                        <QuestionContent text={row.explanation} />
                       </div>
                     ) : null}
                   </>

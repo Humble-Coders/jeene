@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { MathText } from '../lib/MathText';
+import { QuestionContent } from '../lib/QuestionContent';
 import type { PaperQuestion, QuestionFigure } from '../api/types';
 
 function Figures({ figures }: { figures: QuestionFigure[] }): JSX.Element | null {
@@ -84,7 +85,7 @@ export function QuestionPane({
 
       <div className="question-pane__scroller cbt-scroll" ref={scroller}>
         <div className="question-pane__stem">
-          <MathText text={question.question_text} />
+          <QuestionContent text={question.question_text} />
         </div>
         <Figures figures={stemFigures} />
 
