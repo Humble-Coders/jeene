@@ -28,5 +28,10 @@ local.properties
 # Kotlin
 .kotlin/
 
+# Web test client (web/)
+node_modules/
+web/dist/
+web/.vite/
+
 # Claude
 .claude/
