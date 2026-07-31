@@ -158,8 +158,60 @@ export function testReducer(state: TestState, action: TestAction): TestState {
   }
 }
 
-export function useTestState(total: number) {
-  const [state, dispatch] = useReducer(testReducer, total, initialTestState);
+/**
+ * What an action needs written to the server's answer sheet, or null if it only moves
+ * around the paper.
+ *
+ * Derived from the state *before* the action, deliberately alongside the reducer that
+ * consumes the same action: the on-screen state and the sheet must never disagree about
+ * what "Save & Mark" meant, and the Android client resolves it the same way.
+ */
+export interface PendingSave {
+  index: number;
+  selected: string | null;
+  marked: boolean;
+}
+
+export function pendingSaveFor(state: TestState, action: TestAction): PendingSave | null {
+  const index = state.current;
+  const question = state.questions[index];
+  if (question === undefined) return null;
+
+  switch (action.type) {
+    case 'saveNext':
+      return { index, selected: question.selected, marked: false };
+    case 'saveMarkNext':
+      return { index, selected: question.selected, marked: true };
+    case 'markNext':
+      // Marking does not save the current selection, so the saved answer is unchanged.
+      return { index, selected: question.saved, marked: true };
+    case 'clear':
+      return { index, selected: null, marked: question.marked };
+    default:
+      return null;
+  }
+}
+
+/** Rebuilds the on-screen state from a sitting already in progress on the server. */
+export function restoreTestState(
+  total: number,
+  savedByIndex: Array<string | null>,
+  markedByIndex: boolean[],
+): TestState {
+  const base = initialTestState(total);
+  const questions = base.questions.map((question, index) => {
+    const saved = savedByIndex[index] ?? null;
+    const marked = markedByIndex[index] ?? false;
+    // A question with an answer or a review flag was plainly visited, and showing it as
+    // "Not Visited" on the palette after a refresh would misdescribe the paper.
+    const visited = question.visited || saved !== null || marked;
+    return { visited, selected: saved, saved, marked };
+  });
+  return { ...base, questions };
+}
+
+export function useTestState(initial: TestState) {
+  const [state, dispatch] = useReducer(testReducer, initial);
   const counts = useMemo(() => countStatuses(state.questions), [state.questions]);
   const act = useCallback((action: TestAction) => dispatch(action), []);
   return { state, counts, dispatch: act };

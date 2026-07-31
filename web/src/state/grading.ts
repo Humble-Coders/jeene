@@ -1,16 +1,21 @@
-import { getQuestionAnswer, inPool } from '../api/client';
-import type { Question } from '../api/types';
-import type { QuestionState } from './testState';
+import type { PaperQuestion, QuestionResult, TestSessionResult } from '../api/types';
 
-export const MARKS_CORRECT = 4;
-export const MARKS_INCORRECT = -1;
+/**
+ * Shapes the server's marked paper for the score card.
+ *
+ * There is no marking in here any more, and that is the point. The browser used to fetch
+ * the answer to every question and compare it itself, which meant the key existed on the
+ * candidate's machine and the score was only as trustworthy as the tab it was computed
+ * in. The server marks the paper now; this is presentation.
+ */
 
 export type RowStatus = 'CORRECT' | 'WRONG' | 'N/A';
 
 export interface GradedRow {
   /** 1-based position in the paper. */
   number: number;
-  question: Question;
+  question: PaperQuestion;
+  /** The paper's own section, e.g. 'Physics'. Shown where a chapter used to be. */
   chapterTitle: string | null;
   selectedOptionId: string | null;
   selectedNumber: number | null;
@@ -27,70 +32,66 @@ export interface Result {
   correct: number;
   incorrect: number;
   score: number;
+  maxScore: number;
+  title: string | null;
 }
 
-function optionNumber(question: Question, optionId: string | null): number | null {
+const STATUS: Record<QuestionResult['status'], RowStatus> = {
+  correct: 'CORRECT',
+  wrong: 'WRONG',
+  skipped: 'N/A',
+};
+
+/** The candidate-facing option number (1-4) for an option id. */
+function optionNumber(row: QuestionResult, optionId: string | null): number | null {
   if (optionId === null) return null;
-  const position = (question.options ?? []).findIndex((option) => option.id === optionId);
+  const position = (row.options ?? []).findIndex((option) => option.id === optionId);
   return position === -1 ? null : position + 1;
 }
 
-/**
- * Grades the paper against the backend's reveal endpoint. The reveal endpoint is deliberately the
- * only place answers exist, so it is called here — after submission — and never during the test.
- */
-export async function gradePaper(
-  questions: Question[],
-  states: QuestionState[],
-  chapterTitleOf: (questionId: string) => string | null,
-  onProgress?: (done: number, total: number) => void,
-): Promise<Result> {
-  let completed = 0;
+function titleCase(section: string | null): string | null {
+  if (!section) return null;
+  return section.charAt(0).toUpperCase() + section.slice(1);
+}
 
-  const answers = await inPool(questions, 8, async (question) => {
-    try {
-      return await getQuestionAnswer(question.question_id);
-    } catch {
-      // A single failed reveal must not sink the whole score card.
-      return null;
-    } finally {
-      completed += 1;
-      onProgress?.(completed, questions.length);
-    }
-  });
-
-  const rows: GradedRow[] = questions.map((question, index) => {
-    const answer = answers[index];
-    const selectedOptionId = states[index]?.saved ?? null;
-    const correctOptionId = answer?.correct_option_ids[0] ?? null;
-
-    let status: RowStatus = 'N/A';
-    if (selectedOptionId !== null && correctOptionId !== null) {
-      status = selectedOptionId === correctOptionId ? 'CORRECT' : 'WRONG';
-    }
+export function toResult(result: TestSessionResult): Result {
+  const rows: GradedRow[] = result.review.map((row, index) => {
+    const selectedOptionId = row.selected_option_ids[0] ?? null;
+    const correctOptionId = row.correct_option_ids[0] ?? null;
 
     return {
+      // `position` is the number printed on the original paper, which for a test drawn
+      // from one subject of a larger one does not start at 1. The candidate is looking
+      // at question 3 of 16, so number the rows by their order in this paper.
       number: index + 1,
-      question,
-      chapterTitle: chapterTitleOf(question.question_id),
+      question: {
+        position: row.position,
+        section: row.section,
+        question_id: row.question_id,
+        question_type: 'mcq',
+        question_text: row.question_text,
+        options: row.options,
+        difficulty: null,
+        figures: row.figures,
+      },
+      chapterTitle: titleCase(row.section),
       selectedOptionId,
-      selectedNumber: optionNumber(question, selectedOptionId),
+      selectedNumber: optionNumber(row, selectedOptionId),
       correctOptionId,
-      correctNumber: optionNumber(question, correctOptionId),
-      status,
-      explanation: answer?.explanation?.text ?? null,
+      correctNumber: optionNumber(row, correctOptionId),
+      status: STATUS[row.status],
+      explanation: row.explanation,
     };
   });
 
-  const correct = rows.filter((row) => row.status === 'CORRECT').length;
-  const incorrect = rows.filter((row) => row.status === 'WRONG').length;
-
   return {
     rows,
-    totalQuestions: questions.length,
-    attempted: rows.filter((row) => row.selectedOptionId !== null).length,
-    correct,
-    incorrect,
-    score: correct * MARKS_CORRECT + incorrect * MARKS_INCORRECT,
+    totalQuestions: result.total_questions,
+    attempted: result.correct_count + result.wrong_count,
+    correct: result.correct_count,
+    incorrect: result.wrong_count,
+    score: result.score,
+    maxScore: result.max_score,
+    title: result.title,
   };
 }

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { LanguagePicker } from '../components/LanguagePicker';
 import { StatusShape } from '../components/StatusShape';
-import type { PaperConfig } from '../api/paper';
 
 const LEGEND_ROWS = [
   { status: 'not_visited', text: 'You have not visited the question yet.' },
@@ -27,17 +26,31 @@ function InlineArrow({ direction }: { direction: 'up' | 'down' }): JSX.Element {
   );
 }
 
+function clock(totalSeconds: number): string {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return [hours, minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':');
+}
+
 export function Instructions({
-  config,
-  subjectName,
+  title,
+  minutes,
   questionCount,
+  marksCorrect,
+  marksWrong,
+  remainingSeconds,
   language,
   onLanguageChange,
   onBegin,
 }: {
-  config: PaperConfig;
-  subjectName: string;
+  title: string;
+  minutes: number;
   questionCount: number;
+  marksCorrect: number;
+  marksWrong: number;
+  /** The paper's clock started in the app, so it is already running while this is read. */
+  remainingSeconds: number;
   language: string;
   onLanguageChange: (value: string) => void;
   onBegin: () => void;
@@ -57,8 +70,15 @@ export function Instructions({
         <h3>General Instructions:</h3>
         <ol>
           <li>
-            Total duration of {config.examName} ({subjectName}) is {config.minutes} min, for{' '}
-            {questionCount} questions.
+            Total duration of {title} is {minutes} min, for {questionCount} questions.
+          </li>
+          <li>
+            Each correct answer is worth <strong>+{marksCorrect}</strong>. Each incorrect
+            answer loses <strong>{marksWrong}</strong>. Unanswered questions score nothing.
+          </li>
+          <li>
+            <strong>Your time is already running</strong> — it started when you chose to take
+            this paper on a computer. You have <strong>{clock(remainingSeconds)}</strong> left.
           </li>
           <li>
             The clock will be set at the server. The countdown timer in the top right corner of

@@ -16,43 +16,6 @@ export function extractCode(raw: string): string {
   return normaliseCode(fromLink ? fromLink[1] : trimmed).slice(0, CODE_LENGTH);
 }
 
-function QrIllustration(): JSX.Element {
-  // A stylised stand-in for the QR the Jeene app shows next to the code. It is decorative:
-  // the code below it is what the candidate actually types in.
-  const modules = [
-    '1110111', '1000101', '1011101', '0100010', '1101011', '1010100', '0111011',
-  ];
-  return (
-    <svg className="code-help__qr" viewBox="0 0 33 33" role="img" aria-label="QR code illustration">
-      <rect width="33" height="33" fill="#fff" />
-      {[
-        [1, 1],
-        [23, 1],
-        [1, 23],
-      ].map(([x, y]) => (
-        <g key={`${x}-${y}`}>
-          <rect x={x} y={y} width="9" height="9" fill="none" stroke="#2b2b2b" strokeWidth="1.6" />
-          <rect x={x + 3} y={y + 3} width="3" height="3" fill="#2b2b2b" />
-        </g>
-      ))}
-      {modules.map((row, rowIndex) =>
-        row.split('').map((cell, columnIndex) =>
-          cell === '1' ? (
-            <rect
-              key={`${rowIndex}-${columnIndex}`}
-              x={13 + columnIndex * 2.4}
-              y={13 + rowIndex * 2.4}
-              width="2"
-              height="2"
-              fill="#2b2b2b"
-            />
-          ) : null,
-        ),
-      )}
-    </svg>
-  );
-}
-
 export function CodeEntry(): JSX.Element {
   const navigate = useNavigate();
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(''));
@@ -119,10 +82,10 @@ export function CodeEntry(): JSX.Element {
         <form className="code-card" onSubmit={submit}>
           <h1 className="code-card__title">Start your test on this browser</h1>
           <p className="code-card__subtitle">
-            Open <strong>Take Test → On browser</strong> in the Jeene app and enter the
+            Start a test in the Jeene app, choose <strong>On a computer</strong>, and enter the
             {' '}
-            {CODE_LENGTH}-character code it shows. The code decides your question paper, so the
-            same code always opens the same test.
+            {CODE_LENGTH}-character code it shows you. Your paper opens here with the clock
+            already running, and your answers are saved to your Jeene account as you go.
           </p>
 
           <div className="code-inputs">
@@ -156,29 +119,29 @@ export function CodeEntry(): JSX.Element {
               Start Test
             </button>
             <span style={{ fontSize: 14, color: '#8a8a8a' }}>
-              You can also paste the full link from the app.
+              You can paste the code straight in.
             </span>
           </div>
 
           <div className="code-help">
             <div className="code-help__phone">
               <div className="code-help__phone-title">On your phone</div>
-              <QrIllustration />
               <div className="code-help__phone-code">7K4M2Q</div>
-              <div className="code-help__phone-hint">Scan or type this code</div>
+              <div className="code-help__phone-hint">The code the app shows you</div>
             </div>
             <div className="code-help__steps">
               <strong>How this works</strong>
               <ol>
-                <li>In the Jeene app, tap <strong>Take Test</strong>.</li>
+                <li>In the Jeene app, open the test you want to take.</li>
                 <li>
-                  Choose <strong>On browser</strong> — the app shows a QR code and a
+                  Choose <strong>On a computer</strong> — the app shows a
                   {' '}
                   {CODE_LENGTH}-character code.
                 </li>
-                <li>Scan the QR, or type the code here, to open the paper on this screen.</li>
+                <li>Type that code here to open the same paper on this screen.</li>
                 <li>
-                  Your questions come from the Jeene question bank, so this is real CBT practice.
+                  You can switch back to your phone at any time; the paper and your answers
+                  follow you.
                 </li>
               </ol>
             </div>

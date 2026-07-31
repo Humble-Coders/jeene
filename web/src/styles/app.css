@@ -1329,3 +1329,28 @@ button {
     display: none;
   }
 }
+
+/* Told to the candidate only when writes have failed more than once, so a single
+   blipped request does not look like a problem they need to act on. */
+.save-warning {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border: 1px solid #e0a800;
+  border-left-width: 4px;
+  border-radius: 3px;
+  background: #fff8e1;
+  color: #7a5b00;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.submit-error {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #c0392b;
+  border-left-width: 4px;
+  border-radius: 3px;
+  background: #fdecea;
+  color: #922b21;
+  font-size: 14px;
+}

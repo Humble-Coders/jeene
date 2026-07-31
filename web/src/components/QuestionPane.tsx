@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { MathText } from '../lib/MathText';
-import type { Question, QuestionFigure } from '../api/types';
+import type { PaperQuestion, QuestionFigure } from '../api/types';
 
 function Figures({ figures }: { figures: QuestionFigure[] }): JSX.Element | null {
   if (figures.length === 0) return null;
@@ -33,7 +33,7 @@ export function QuestionPane({
   selected,
   onSelect,
 }: {
-  question: Question;
+  question: PaperQuestion;
   index: number;
   selected: string | null;
   onSelect: (optionId: string) => void;
