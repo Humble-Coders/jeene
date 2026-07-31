@@ -52,7 +52,11 @@ export function QuestionPane({
     node.scrollTo({ top: edge === 'top' ? 0 : node.scrollHeight, behavior: 'smooth' });
   };
 
-  const stemFigures = question.figures.filter((figure) => figure.option_id === null);
+  // The server withholds a solution's figure while a paper is in progress; excluding
+  // it here too means a change there can never quietly leak part of an answer.
+  const stemFigures = question.figures.filter(
+    (figure) => figure.option_id === null && figure.placement !== 'explanation',
+  );
 
   return (
     <section className="question-pane">
