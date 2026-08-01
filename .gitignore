@@ -35,3 +35,6 @@ web/.vite/
 
 # Claude
 .claude/
+
+# Firebase's local deploy cache: machine state, not source.
+.firebase/
